@@ -1,0 +1,25 @@
+name: Sincronizar Ludopedia
+on:
+  schedule:
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests pillow
+      - run: python sincronizar.py
+        env:
+          LUDOPEDIA_TOKEN: ${{ secrets.LUDOPEDIA_TOKEN }}
+          BGG_TOKEN: ${{ secrets.BGG_TOKEN }}
+      - run: |
+          git config user.name "sync"
+          git config user.email "sync@users.noreply.github.com"
+          git add dados.js
+          git diff --cached --quiet || (git commit -m "Atualiza coleção" && git push)
