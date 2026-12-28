@@ -51,6 +51,8 @@ nav button[aria-pressed=true]{background:linear-gradient(#fff,#e9dfc8);color:#1a
 .carrossel::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--c),#f3d99a);border-radius:99px;border:2px solid var(--bg)}
 .carrossel::-webkit-scrollbar-thumb:hover{border-width:0}
 @supports not selector(::-webkit-scrollbar){.carrossel{scrollbar-color:var(--c) transparent}}
+.capa{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+.capa img{min-width:0;min-height:0}
 </style>
 </head>
 <body>
@@ -100,7 +102,7 @@ function abrir(j){
  const d=$('#ficha');d.style.setProperty('--j',cor(j));
  const campos=[['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
  d.innerHTML=capa(j)+`<h2>${esc(j.nome)}</h2><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
- <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" loading="lazy">`).join('')}</div>
+ <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" referrerpolicy="no-referrer">`).join('')}</div>
  <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver fotos e ficha na Ludopedia</a>`:''}<button onclick="this.closest('dialog').close()">Fechar</button></div>`;
  d.showModal();
 }
