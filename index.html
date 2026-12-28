@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minha estante de jogos</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--c:#d9822b;--bg:#120f1f;--fg:#f6f2ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Bricolage Grotesque',system-ui,sans-serif}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+header,main{position:relative;z-index:1}
+header{padding:20px 4vw 40px;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 40%,var(--bg)) 55%,transparent);transition:background .5s}
+nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+input,button,.btn{font:inherit;color:var(--fg);background:#0007;border:1px solid #fff4;border-radius:99px;padding:9px 16px;text-decoration:none}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+:focus-visible{outline:3px solid #fff}
+h1{font-size:clamp(2.4rem,7vw,5.5rem);margin:40px 0 8px;line-height:1;text-shadow:0 0 30px var(--c)}
+#lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px;padding:10px 4vw 60px}
+#lista.carrossel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:30px 60px}
+.carrossel .jogo{flex:0 0 min(70vw,320px);scroll-snap-align:center}
+.jogo{padding:0;border:0;border-radius:14px;overflow:hidden;text-align:left;background:#ffffff10;transition:box-shadow .3s,transform .3s}
+.jogo:hover,.jogo:focus-visible{transform:translateY(-5px);box-shadow:0 0 18px var(--j),0 0 55px var(--j)}
+.capa{aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(var(--j),#0006);font-size:3rem;font-weight:800}
+.capa img{width:100%;height:100%;object-fit:contain}
+.jogo b{display:block;padding:12px}
+dialog{width:min(760px,94vw);max-height:90vh;padding:0 24px 24px;border:1px solid var(--j);border-radius:20px;background:var(--bg);color:var(--fg);box-shadow:0 0 70px var(--j)}
+dialog::backdrop{background:#000b}
+dialog .capa{margin:0 -24px;aspect-ratio:2}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+dt{opacity:.7}dd{margin:0;font-size:1.5rem;font-weight:800}
+.fotos{display:flex;gap:10px;overflow-x:auto}.fotos img{height:180px;border-radius:10px}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header>
+<nav>
+<input id="busca" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo">
+<div><button id="bGrid">Grade</button> <button id="bCar">Carrossel</button> <button id="bShare">Copiar link</button></div>
+</nav>
+<h1 id="destaque"></h1>
+<div id="info"></div>
+</header>
+<main id="lista"></main>
+<dialog id="ficha"></dialog>
+<script src="dados.js"></script>
+<script>
+const demo=[
+{id:1,nome:'Catan',cor:'#c8641e',min:3,max:4,tempo:90},
+{id:2,nome:'Carcassonne',cor:'#3f8f4a',min:2,max:5,tempo:45},
+{id:3,nome:'Azul',cor:'#1d6fb8',min:2,max:4,tempo:45}];
+const jogos=window.DADOS?.jogos||demo;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const url=u=>/^https?:\/\//.test(u||'')?esc(u):'';
+const cor=j=>/^#[0-9a-f]{6}$/i.test(j.cor)?j.cor:'#7a55d9';
+let atual=jogos[0];
+function destacar(j){
+ atual=j;document.documentElement.style.setProperty('--c',cor(j));
+ $('#destaque').textContent=j.nome;
+ $('#info').textContent=(window.DADOS?'':'Exemplo de demonstração. ')+jogadores(j)+', '+(j.tempo?j.tempo+' min':'tempo não informado');
+}
+const jogadores=j=>j.min?(j.min===j.max?j.min:j.min+' a '+j.max)+' jogadores':'jogadores não informados';
+const capa=j=>`<div class="capa">${url(j.img)?`<img src="${url(j.img)}" alt="${esc(j.nome)}" loading="lazy">`:esc(j.nome[0])}</div>`;
+function desenhar(){
+ const q=$('#busca').value.toLowerCase();
+ $('#lista').replaceChildren(...jogos.filter(j=>j.nome.toLowerCase().includes(q)).map(j=>{
+  const b=document.createElement('button');b.className='jogo';b.style.setProperty('--j',cor(j));
+  b.innerHTML=capa(j)+`<b>${esc(j.nome)}</b>`;
+  b.onmouseenter=b.onfocus=()=>destacar(j);
+  b.onclick=()=>abrir(j);return b;
+ }));
+ if(!$('#lista').children.length)$('#lista').textContent='Nenhum jogo com esse nome.';
+}
+function abrir(j){
+ destacar(j);history.replaceState(0,'','#j'+j.id);
+ const d=$('#ficha');d.style.setProperty('--j',cor(j));
+ const campos=[['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
+ d.innerHTML=capa(j)+`<h2>${esc(j.nome)}</h2><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
+ <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" loading="lazy">`).join('')}</div>
+ <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver fotos e ficha na Ludopedia</a>`:''}<button onclick="this.closest('dialog').close()">Fechar</button></div>`;
+ d.showModal();
+}
+$('#ficha').onclose=()=>history.replaceState(0,'',location.pathname);
+function modo(m){
+ $('#lista').className=m;$('#bGrid').setAttribute('aria-pressed',m!=='carrossel');$('#bCar').setAttribute('aria-pressed',m==='carrossel');
+ try{localStorage.modo=m}catch{}
+}
+$('#bGrid').onclick=()=>modo('grade');$('#bCar').onclick=()=>modo('carrossel');
+$('#busca').oninput=desenhar;
+$('#bShare').onclick=e=>navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copiado');
+let salvo='grade';try{salvo=localStorage.modo||salvo}catch{}
+if(atual){destacar(atual);desenhar()}else $('#destaque').textContent='Sua coleção está vazia';
+modo(salvo);
+const h=jogos.find(j=>'#j'+j.id===location.hash);if(h)abrir(h);
+/* partículas com brilho aditivo */
+const cv=$('#fx'),x=cv.getContext('2d');
+const redim=()=>{cv.width=innerWidth;cv.height=innerHeight};redim();onresize=redim;
+const ps=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.0003+Math.random()*.0008}));
+(function anima(){
+ x.clearRect(0,0,cv.width,cv.height);x.globalCompositeOperation='lighter';
+ const c=atual?cor(atual):'#7a55d9';
+ for(const p of ps){p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random()}
+  x.shadowBlur=p.r*8;x.shadowColor=c;x.fillStyle=c;x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);x.fill()}
+ requestAnimationFrame(anima);
+})();
+</script>
+</body>
+</html>
