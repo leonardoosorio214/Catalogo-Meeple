@@ -34,6 +34,23 @@ dt{opacity:.7}dd{margin:0;font-size:1.5rem;font-weight:800}
 .fotos{display:flex;gap:10px;overflow-x:auto}.fotos img{height:180px;border-radius:10px}
 .acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}canvas{display:none}}
+/* acabamento */
+body{background:radial-gradient(120% 60% at 50% 0,#221c36,var(--bg) 70%) fixed}
+nav{align-items:center}
+input,nav button,.btn{background:#0005;border-color:#ffffff2e;backdrop-filter:blur(12px);box-shadow:inset 0 1px #fff2}
+nav button[aria-pressed=true]{background:linear-gradient(#fff,#e9dfc8);color:#1a1426}
+#total{display:flex;align-items:baseline;gap:8px;margin-left:auto;padding:6px 20px;border:1px solid #f3d99a99;border-radius:99px;background:#0006;box-shadow:0 0 22px #f3d99a33}
+#total b{font-size:1.8rem;color:#f3d99a}
+.jogo{border:1px solid #ffffff1f;border-radius:18px;background:linear-gradient(#ffffff17,#ffffff08);box-shadow:0 14px 30px #0006}
+.jogo b{font-size:1.05rem;border-top:1px solid #f3d99a55}
+#lista.carrossel{cursor:grab;gap:28px;scroll-snap-type:x proximity;user-select:none}
+#lista.arrastando{cursor:grabbing;scroll-snap-type:none}
+#lista.arrastando .jogo{cursor:grabbing}
+.carrossel::-webkit-scrollbar{height:12px}
+.carrossel::-webkit-scrollbar-track{background:#ffffff12;border-radius:99px;margin-inline:4vw}
+.carrossel::-webkit-scrollbar-thumb{background:linear-gradient(90deg,var(--c),#f3d99a);border-radius:99px;border:2px solid var(--bg)}
+.carrossel::-webkit-scrollbar-thumb:hover{border-width:0}
+@supports not selector(::-webkit-scrollbar){.carrossel{scrollbar-color:var(--c) transparent}}
 </style>
 </head>
 <body>
@@ -42,6 +59,7 @@ dt{opacity:.7}dd{margin:0;font-size:1.5rem;font-weight:800}
 <nav>
 <input id="busca" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo">
 <div><button id="bGrid">Grade</button> <button id="bCar">Carrossel</button> <button id="bShare">Copiar link</button></div>
+<div id="total"><b></b><span></span></div>
 </nav>
 <h1 id="destaque"></h1>
 <div id="info"></div>
@@ -98,6 +116,31 @@ let salvo='grade';try{salvo=localStorage.modo||salvo}catch{}
 if(atual){destacar(atual);desenhar()}else $('#destaque').textContent='Sua coleção está vazia';
 modo(salvo);
 const h=jogos.find(j=>'#j'+j.id===location.hash);if(h)abrir(h);
+/* total */
+$('#total b').textContent=jogos.length;
+$('#total span').textContent=jogos.length===1?'jogo':'jogos';
+/* arrastar o carrossel com o mouse, com impulso */
+const L=$('#lista');let preso=false,arrastou=false,ix=0,is=0,ux=0,vel=0,quadro;
+L.addEventListener('pointerdown',e=>{
+ cancelAnimationFrame(quadro);arrastou=false;
+ if(e.pointerType!=='mouse'||e.button!==0||!L.classList.contains('carrossel'))return;
+ preso=true;ix=ux=e.clientX;is=L.scrollLeft;vel=0;
+});
+addEventListener('pointermove',e=>{
+ if(!preso)return;
+ if(Math.abs(e.clientX-ix)>6){arrastou=true;L.classList.add('arrastando')}
+ if(arrastou){L.scrollLeft=is-(e.clientX-ix);vel=e.clientX-ux;ux=e.clientX}
+});
+const soltar=()=>{
+ if(!preso)return;preso=false;
+ (function desliza(){
+  if(Math.abs(vel)<1){L.classList.remove('arrastando');return}
+  L.scrollLeft-=vel;vel*=.93;quadro=requestAnimationFrame(desliza);
+ })();
+};
+addEventListener('pointerup',soltar);addEventListener('pointercancel',soltar);
+L.addEventListener('click',e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true);
+L.addEventListener('dragstart',e=>e.preventDefault());
 /* partículas com brilho aditivo */
 const cv=$('#fx'),x=cv.getContext('2d');
 const redim=()=>{cv.width=innerWidth;cv.height=innerHeight};redim();onresize=redim;
