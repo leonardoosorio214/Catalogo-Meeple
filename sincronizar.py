@@ -65,6 +65,9 @@ def bgg(nome, bgg_id):
         rank = t.find(".//rank[@name='boardgame']")
         peso = t.find(".//averageweight")
         saida = {}
+        media = t.find(".//statistics/ratings/average")
+        if media is not None and float(media.get("value")) > 0:
+            saida["nota"] = round(float(media.get("value")), 1)
         if rank is not None and rank.get("value", "").isdigit():
             saida["rankBgg"] = int(rank.get("value"))
         if peso is not None and float(peso.get("value")) > 0:
@@ -95,7 +98,9 @@ for item in colecao():
     jogo = {"id": i, "nome": nome, "img": img, "cor": cor(img) if img else None,
             "min": d.get("qt_jogadores_min"), "max": d.get("qt_jogadores_max"),
             "tempo": d.get("vl_tempo_jogo"), "link": d.get("link") or item.get("link"),
-            "fotos": []}
+            "fotos": [],
+            "mecanicas": [m.get("nm_mecanica") for m in d.get("mecanicas") or []
+                          if isinstance(m, dict) and m.get("nm_mecanica")]}
     jogo.update(bgg(d.get("nm_original") or nome, extra.get("bggId")))
     jogo.update(extra)
     jogos.append(jogo)

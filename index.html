@@ -53,6 +53,11 @@ nav button[aria-pressed=true]{background:linear-gradient(#fff,#e9dfc8);color:#1a
 @supports not selector(::-webkit-scrollbar){.carrossel{scrollbar-color:var(--c) transparent}}
 .capa{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
 .capa img{min-width:0;min-height:0}
+header{isolation:isolate}
+header::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--foto,none) center/cover;opacity:.28;mask-image:linear-gradient(#000 55%,transparent)}
+.filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+select{font:inherit;color:var(--fg);background:#0008;border:1px solid #ffffff2e;border-radius:99px;padding:8px 14px;max-width:100%}
+option{background:#1a1426}
 </style>
 </head>
 <body>
@@ -65,6 +70,12 @@ nav button[aria-pressed=true]{background:linear-gradient(#fff,#e9dfc8);color:#1a
 </nav>
 <h1 id="destaque"></h1>
 <div id="info"></div>
+<div class="filtros">
+<select id="ordem" aria-label="Ordenar"><option value="az">Nome: A a Z</option><option value="za">Nome: Z a A</option><option value="nota-">Maior pontuação</option><option value="nota+">Menor pontuação</option><option value="dificuldade-">Maior dificuldade</option><option value="dificuldade+">Menor dificuldade</option></select>
+<select id="qtd" aria-label="Número de jogadores"><option value="">Jogadores: todos</option></select>
+<select id="mec" aria-label="Mecânica"><option value="">Mecânicas: todas</option></select>
+<select id="clin" aria-label="Uso em clínica"><option value="">Uso em clínica: todos</option><option value="*">Qualquer uso clínico</option></select>
+</div>
 </header>
 <main id="lista"></main>
 <dialog id="ficha"></dialog>
@@ -79,28 +90,50 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const url=u=>/^https?:\/\//.test(u||'')?esc(u):'';
 const cor=j=>/^#[0-9a-f]{6}$/i.test(j.cor)?j.cor:'#7a55d9';
+const nome=(a,b)=>a.nome.localeCompare(b.nome,'pt-BR');
+jogos.sort(nome);
+const lista=v=>Array.isArray(v)?v:typeof v==='string'?[v]:[];
+const opcoes=(sel,vals)=>vals.forEach(v=>$(sel).add(new Option(v[1],v[0])));
+const unicos=k=>[...new Set(jogos.flatMap(j=>lista(j[k])))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(v=>[v,v]);
+opcoes('#qtd',[1,2,3,4,5,6,7,8].map(n=>[n,n===1?'1 jogador':n===8?'8 ou mais jogadores':n+' jogadores']));
+opcoes('#mec',unicos('mecanicas'));opcoes('#clin',unicos('clinica'));
+function filtrados(){
+ const q=$('#busca').value.toLowerCase(),n=+$('#qtd').value,m=$('#mec').value,c=$('#clin').value,o=$('#ordem').value;
+ const r=jogos.filter(j=>j.nome.toLowerCase().includes(q)
+  &&(!n||(j.min&&(n===8?j.max>=8:j.min<=n&&j.max>=n)))
+  &&(!m||lista(j.mecanicas).includes(m))
+  &&(!c||(c==='*'?!!j.clinica&&j.clinica.length!==0:lista(j.clinica).includes(c))));
+ if(o==='za')r.reverse();
+ else if(o!=='az'){
+  const k=o.slice(0,-1),d=o.endsWith('-')?-1:1;
+  r.sort((a,b)=>(!a[k])-(!b[k])||d*(a[k]-b[k])||nome(a,b));
+ }
+ return r;
+}
 let atual=jogos[0];
 function destacar(j){
  atual=j;document.documentElement.style.setProperty('--c',cor(j));
  $('#destaque').textContent=j.nome;
+ $('header').style.setProperty('--foto',/^https?:\/\//.test(j.img||'')?`url("${j.img.replace(/"/g,'%22')}")`:'none');
  $('#info').textContent=(window.DADOS?'':'Exemplo de demonstração. ')+jogadores(j)+', '+(j.tempo?j.tempo+' min':'tempo não informado');
 }
 const jogadores=j=>j.min?(j.min===j.max?j.min:j.min+' a '+j.max)+' jogadores':'jogadores não informados';
 const capa=j=>`<div class="capa">${url(j.img)?`<img src="${url(j.img)}" alt="${esc(j.nome)}" loading="lazy">`:esc(j.nome[0])}</div>`;
 function desenhar(){
- const q=$('#busca').value.toLowerCase();
- $('#lista').replaceChildren(...jogos.filter(j=>j.nome.toLowerCase().includes(q)).map(j=>{
+ const r=filtrados();
+ $('#lista').replaceChildren(...r.map(j=>{
   const b=document.createElement('button');b.className='jogo';b.style.setProperty('--j',cor(j));
   b.innerHTML=capa(j)+`<b>${esc(j.nome)}</b>`;
   b.onmouseenter=b.onfocus=()=>destacar(j);
   b.onclick=()=>abrir(j);return b;
  }));
- if(!$('#lista').children.length)$('#lista').textContent='Nenhum jogo com esse nome.';
+ $('#lista').scrollLeft=0;
+ if(r.length)destacar(r[0]);else $('#lista').textContent='Nenhum jogo com esses filtros.';
 }
 function abrir(j){
  destacar(j);history.replaceState(0,'','#j'+j.id);
  const d=$('#ficha');d.style.setProperty('--j',cor(j));
- const campos=[['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
+ const campos=[['Nota',j.nota&&(+j.nota).toFixed(1)],['Uso em clínica',lista(j.clinica).join(', ')||(j.clinica&&'Sim')],['Mecânicas',lista(j.mecanicas).join(', ')],['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
  d.innerHTML=capa(j)+`<h2>${esc(j.nome)}</h2><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
  <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" referrerpolicy="no-referrer">`).join('')}</div>
  <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver fotos e ficha na Ludopedia</a>`:''}<button onclick="this.closest('dialog').close()">Fechar</button></div>`;
@@ -113,6 +146,7 @@ function modo(m){
 }
 $('#bGrid').onclick=()=>modo('grade');$('#bCar').onclick=()=>modo('carrossel');
 $('#busca').oninput=desenhar;
+document.querySelectorAll('select').forEach(e=>e.onchange=desenhar);
 $('#bShare').onclick=e=>navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copiado');
 let salvo='grade';try{salvo=localStorage.modo||salvo}catch{}
 if(atual){destacar(atual);desenhar()}else $('#destaque').textContent='Sua coleção está vazia';
@@ -143,15 +177,44 @@ const soltar=()=>{
 addEventListener('pointerup',soltar);addEventListener('pointercancel',soltar);
 L.addEventListener('click',e=>{if(arrastou){e.stopPropagation();e.preventDefault();arrastou=false}},true);
 L.addEventListener('dragstart',e=>e.preventDefault());
-/* partículas com brilho aditivo */
+/* dados com brilho */
 const cv=$('#fx'),x=cv.getContext('2d');
 const redim=()=>{cv.width=innerWidth;cv.height=innerHeight};redim();onresize=redim;
-const ps=Array.from({length:60},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*3,v:.0003+Math.random()*.0008}));
+const poli=(n,r,g=0)=>Array.from({length:n},(_,i)=>{const a=g-Math.PI/2+i*2*Math.PI/n;return[r*Math.cos(a),r*Math.sin(a)]});
+/* cada face: [vértices, sombra]; positiva clareia, negativa escurece. A primeira leva o número */
+function facesDado(f,r){
+ const o=[0,0];
+ if(f===4){const p=poli(3,r);return[[[p[0],o,p[2]],.3],[[p[0],p[1],o],.05],[[o,p[1],p[2]],-.35]]}
+ if(f===6){const p=poli(6,r);return[[[p[5],p[0],p[1],o],.35],[[o,p[1],p[2],p[3]],-.2],[[p[5],o,p[3],p[4]],-.45]]}
+ if(f===8){const p=poli(6,r);return[[[p[0],p[2],p[4]],.15],[[p[0],p[1],p[2]],-.2],[[p[2],p[3],p[4]],-.5],[[p[4],p[5],p[0]],.4]]}
+ if(f===10){const t=[0,-r],d=[r,0],b=[0,r],e=[-r,0],m=[0,r*.45],a=[r*.55,r*.15],c=[-r*.55,r*.15];
+  return[[[t,a,m,c],.15],[[t,d,a],-.2],[[t,c,e],.4],[[a,d,b,m],-.45],[[c,m,b,e],-.1]]}
+ if(f===12){const p=poli(10,r),n=poli(5,r*.6);
+  return[[n,.2],...n.map((v,k)=>[[v,p[k*2],p[k*2+1],p[(k*2+2)%10],n[(k+1)%5]],[.4,-.2,-.5,-.4,.05][k]])]}
+ const p=poli(6,r),n=poli(3,r*.62);
+ return[[n,.15],...n.flatMap((v,k)=>[[[v,p[(k*2+5)%6],p[k*2]],[.45,-.15,-.3][k]],[[v,p[k*2],p[k*2+1]],[.25,-.35,-.1][k]],[[v,p[k*2+1],n[(k+1)%3]],[-.05,-.5,.3][k]]])];
+}
+function dado(f,r,c){
+ const fs=facesDado(f,r);
+ fs.forEach(([p,t])=>{
+  x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();
+  x.fillStyle=c;x.fill();
+  x.fillStyle=t>0?`rgba(255,255,255,${t})`:`rgba(0,0,0,${-t})`;x.fill();x.stroke();
+ });
+ const p=fs[0][0],cx=p.reduce((s,v)=>s+v[0],0)/p.length,cy=p.reduce((s,v)=>s+v[1],0)/p.length;
+ x.fillStyle='#fff';x.font=`800 ${r*.48}px system-ui`;x.textAlign='center';x.textBaseline='middle';
+ x.fillText(f,cx,cy);
+}
+const faces=[4,6,8,10,12,20];
+const ps=Array.from({length:36},(_,i)=>({x:Math.random(),y:Math.random(),f:faces[i%6],r:13+Math.random()*8,a:Math.random()*6,g:(Math.random()-.5)*.012,v:.0003+Math.random()*.0007}));
 (function anima(){
- x.clearRect(0,0,cv.width,cv.height);x.globalCompositeOperation='lighter';
+ x.clearRect(0,0,cv.width,cv.height);
  const c=atual?cor(atual):'#7a55d9';
- for(const p of ps){p.y-=p.v;if(p.y<0){p.y=1;p.x=Math.random()}
-  x.shadowBlur=p.r*8;x.shadowColor=c;x.fillStyle=c;x.beginPath();x.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);x.fill()}
+ x.strokeStyle='#ffffff99';x.lineWidth=1;x.lineJoin='round';x.globalAlpha=.85;
+ for(const p of ps){p.y-=p.v;p.a+=p.g;if(p.y<0){p.y=1;p.x=Math.random()}
+  x.save();x.translate(p.x*cv.width,p.y*cv.height);x.rotate(p.a);
+  x.shadowColor=c;x.shadowBlur=18;x.beginPath();x.arc(0,0,p.r*.6,0,7);x.fillStyle=c;x.fill();x.shadowBlur=0;
+  dado(p.f,p.r,c);x.restore()}
  requestAnimationFrame(anima);
 })();
 </script>
