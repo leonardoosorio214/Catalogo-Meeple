@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -23,3 +24,6 @@ jobs:
           git config user.email "sync@users.noreply.github.com"
           git add dados.js
           git diff --cached --quiet || (git commit -m "Atualiza coleção" && git push)
+      - run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
