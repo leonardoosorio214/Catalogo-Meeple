@@ -58,6 +58,12 @@ header::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--
 .filtros{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 select{font:inherit;color:var(--fg);background:#0008;border:1px solid #ffffff2e;border-radius:99px;padding:8px 14px;max-width:100%}
 option{background:#1a1426}
+#lista{position:relative;align-content:start;row-gap:114px;padding-bottom:120px}
+#lista.carrossel{padding-bottom:125px}
+.prateleira{position:absolute;height:18px;border-radius:3px;pointer-events:none;
+ background:repeating-linear-gradient(178deg,#0000 0 3px,#0a040166 3px 4px,#0000 4px 9px),repeating-linear-gradient(90deg,#3b2010,#4d2b16 70px,#2e180b 150px,#432412 230px);
+ box-shadow:inset 0 2px #8a5c38,inset 0 -5px #1c0d05,0 12px 18px #0009}
+.ferro{position:absolute;top:18px;width:56px;height:79px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 90'%3E%3Cpath d='M1 0H63V6H9V82Q9 89 4 89Q1 89 1 84Z' fill='%230a0807'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M57 7C40 11 36 26 32 43C28 59 22 64 8 80M8 30C7 8 43 8 39 29C36 45 14 41 17 28C19 18 33 19 31 29C29 35 21 33 23 28M8 56C26 43 31 63 19 65C11 65 12 54 19 55C23 56 22 61 19 60M39 5C48 9 49 20 42 21C36 22 36 13 42 15M29 15L32 5M57 6C64 6 63 15 57 13' stroke='%230a0807' stroke-width='4.2'/%3E%3Cpath d='M57 7C40 11 36 26 32 43C28 59 22 64 8 80M8 30C7 8 43 8 39 29C36 45 14 41 17 28C19 18 33 19 31 29C29 35 21 33 23 28M8 56C26 43 31 63 19 65C11 65 12 54 19 55C23 56 22 61 19 60M39 5C48 9 49 20 42 21C36 22 36 13 42 15M29 15L32 5M57 6C64 6 63 15 57 13' stroke='%235b534d' stroke-width='.9' transform='translate(-.7 -.7)'/%3E%3Cpath d='M3 3V84M3 2H60' stroke='%235b534d' stroke-width='1'/%3E%3C/g%3E%3Cg fill='%238a807a'%3E%3Ccircle cx='5' cy='13' r='1.7'/%3E%3Ccircle cx='5' cy='73' r='1.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 0 1px #fff5) drop-shadow(4px 6px 4px #000c)}
 </style>
 </head>
 <body>
@@ -129,6 +135,7 @@ function desenhar(){
  }));
  $('#lista').scrollLeft=0;
  if(r.length)destacar(r[0]);else $('#lista').textContent='Nenhum jogo com esses filtros.';
+ prateleiras();
 }
 function abrir(j){
  destacar(j);history.replaceState(0,'','#j'+j.id);
@@ -143,6 +150,7 @@ $('#ficha').onclose=()=>history.replaceState(0,'',location.pathname);
 function modo(m){
  $('#lista').className=m;$('#bGrid').setAttribute('aria-pressed',m!=='carrossel');$('#bCar').setAttribute('aria-pressed',m==='carrossel');
  try{localStorage.modo=m}catch{}
+ prateleiras();
 }
 $('#bGrid').onclick=()=>modo('grade');$('#bCar').onclick=()=>modo('carrossel');
 $('#busca').oninput=desenhar;
@@ -152,6 +160,29 @@ let salvo='grade';try{salvo=localStorage.modo||salvo}catch{}
 if(atual){destacar(atual);desenhar()}else $('#destaque').textContent='Sua coleção está vazia';
 modo(salvo);
 const h=jogos.find(j=>'#j'+j.id===location.hash);if(h)abrir(h);
+/* prateleiras: uma por fileira */
+function prateleiras(){
+ const L=$('#lista');L.querySelectorAll('.prateleira').forEach(e=>e.remove());
+ const cards=[...L.querySelectorAll('.jogo')];if(!cards.length)return;
+ const carrossel=L.classList.contains('carrossel'),margem=innerWidth*.02;
+ const fileiras=new Map();
+ cards.forEach(c=>fileiras.set(c.offsetTop,Math.max(fileiras.get(c.offsetTop)||0,c.offsetTop+c.offsetHeight)));
+ for(const base of fileiras.values()){
+  const ini=carrossel?cards[0].offsetLeft-margem:margem;
+  const ult=cards[cards.length-1];
+  const larg=carrossel?ult.offsetLeft+ult.offsetWidth+margem-ini:L.clientWidth-2*margem;
+  const p=document.createElement('div');p.className='prateleira';
+  p.style.cssText=`left:${ini}px;top:${base+1}px;width:${larg}px`;
+  const ferro=px=>{const f=document.createElement('i');f.className='ferro';f.style.left=px+'px';p.append(f)};
+  ferro(14);ferro(larg-70);
+  if(carrossel)for(let i=2;i<cards.length-1;i+=2){
+   const meio=(cards[i-1].offsetLeft+cards[i-1].offsetWidth+cards[i].offsetLeft)/2;
+   ferro(meio-ini-28);
+  }
+  L.append(p);
+ }
+}
+new ResizeObserver(()=>prateleiras()).observe($('#lista'));
 /* total */
 $('#total b').textContent=jogos.length;
 $('#total span').textContent=jogos.length===1?'jogo':'jogos';
