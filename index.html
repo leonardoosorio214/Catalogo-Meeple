@@ -88,6 +88,13 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
 tr.dif td{background:color-mix(in srgb,var(--c) 30%,#0000);font-weight:800}
 .rolar{overflow-x:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+th .capa{width:100%;max-width:240px;min-width:110px;border-radius:14px;margin-bottom:10px;box-shadow:0 8px 24px #000a}
+dialog.rolagem{width:auto;background:none;border:0;box-shadow:none;backdrop-filter:none;text-align:center;overflow:hidden}
+.rolagem canvas{display:block;max-width:90vw;margin:auto}
+.rolagem canvas[hidden]{display:none}
+.premio{width:min(300px,88vw);margin:0 auto;padding:16px;border-radius:20px;border:1px solid var(--j);background:#151126ee;box-shadow:0 0 45px var(--j);opacity:0;visibility:hidden;transform:translateY(-60px) scale(.7);transition:.45s cubic-bezier(.2,.9,.3,1.3)}
+.premio.visivel{opacity:1;visibility:visible;transform:none}
+.premio .capa{aspect-ratio:1;max-height:32vh;width:100%;border-radius:12px}
 </style>
 </head>
 <body>
@@ -218,17 +225,63 @@ const comp=document.createElement('dialog');document.body.append(comp);fora(comp
 const linhas=[['Jogadores',jogadores],['Tempo',j=>j.tempo&&j.tempo+' min'],['Dificuldade',j=>j.dificuldade],['Nota',j=>j.nota],['Rank Ludopedia',j=>j.rankLudo],['Rank BGG',j=>j.rankBgg],['Mecânicas',j=>lista(j.mecanicas).join(', ')],['Uso clínico',j=>lista(j.clinica).join(', ')]];
 comp.innerHTML=`<div class="corpo"><h2>Comparar jogos</h2>${[1,2,3].map(n=>`<select aria-label="Jogo ${n}"><option value="">Jogo ${n}${n===3?' (opcional)':''}</option>${jogos.map((j,i)=>`<option value="${i}">${esc(j.nome)}</option>`).join('')}</select> `).join('')}<div class="rolar"></div><p><button class="fim">Fechar</button></p></div>`;
 comp.querySelector('.fim').onclick=()=>comp.close();
+const res=document.createElement('dialog');document.body.append(res);fora(res);res.style.setProperty('--j','#f3d99a');
 comp.onchange=()=>{
- const g=[...comp.querySelectorAll('select')].filter(e=>e.value!=='').map(e=>jogos[e.value]),alvo=comp.querySelector('.rolar');
- if(g.length<2){alvo.textContent='Escolha pelo menos dois jogos.';return}
- alvo.innerHTML=`<table><tr><th></th>${g.map((j,i)=>`<th>${esc(j.nome)}<br><button data-i="${i}">Abrir ficha</button></th>`).join('')}</tr>${linhas.map(([t,f])=>{const v=g.map(j=>String(f(j)||'Sem dado'));return`<tr${new Set(v).size>1?' class="dif"':''}><th>${t}</th>${v.map(a=>`<td>${esc(a)}</td>`).join('')}</tr>`}).join('')}</table>`;
- alvo.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{comp.close();abrir(g[b.dataset.i])});
+ const g=[...comp.querySelectorAll('select')].filter(e=>e.value!=='').map(e=>jogos[e.value]),alvo=res;
+ if(g.length<2){comp.querySelector('.rolar').textContent='Escolha pelo menos dois jogos.';return}
+ comp.querySelector('.rolar').innerHTML='<p><button class="ver">Ver comparação</button></p>';
+ comp.querySelector('.ver').onclick=()=>{comp.close();res.showModal()};
+ alvo.innerHTML=`<div class="corpo"><h2>Comparação</h2><div class="rolar"><table><tr><th></th>${g.map((j,i)=>`<th>${capa(j)}${esc(j.nome)}<br><button data-i="${i}">Abrir ficha</button></th>`).join('')}</tr>${linhas.map(([t,f])=>{const v=g.map(j=>String(f(j)||'Sem dado'));return`<tr${new Set(v).size>1?' class="dif"':''}><th>${t}</th>${v.map(a=>`<td>${esc(a)}</td>`).join('')}</tr>`}).join('')}</table></div><p><button class="volta">Trocar jogos</button> <button class="fim">Fechar</button></p></div>`;
+ res.querySelector('.fim').onclick=()=>res.close();
+ res.querySelector('.volta').onclick=()=>{res.close();comp.showModal()};
+ alvo.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{res.close();abrir(g[b.dataset.i])});
 };
 $('#bComp').onclick=()=>comp.showModal();
 /* sorteador: respeita os filtros */
-$('#bSort').onclick=e=>{
- const r=filtrados(),b=e.target;if(!r.length)return;b.disabled=true;let n=0;
- const t=setInterval(()=>{const j=r[Math.random()*r.length|0];destacar(j);if(++n>14){clearInterval(t);b.disabled=false;scrollTo({top:0});abrir(j)}},100);
+const rolagem=document.createElement('dialog');rolagem.className='rolagem';
+rolagem.innerHTML='<canvas width="320" height="300" aria-label="Dado de 20 lados rolando"></canvas><div class="premio" aria-live="polite"></div>';
+document.body.append(rolagem);
+/* d20 preto com veios de lava */
+function d20Lava(g,r,t){
+ const faces=facesDado(20,r),lava=g.createLinearGradient(-r,-r,r,r);
+ lava.addColorStop(0,'#ffd21f');lava.addColorStop(.5,'#ff5a00');lava.addColorStop(1,'#c80a00');
+ const caminho=p=>{g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath()};
+ g.lineJoin=g.lineCap='round';
+ faces.forEach(([p,luz],i)=>{
+  caminho(p);g.fillStyle=`hsl(10 8% ${Math.round(9+luz*14)}%)`;g.fill();
+  g.shadowColor='#ff4a00';g.shadowBlur=14+6*Math.sin(t/160+i);g.strokeStyle=lava;g.lineWidth=3.5;g.stroke();
+  if(i%2)return;
+  /* rachadura: do meio da face até um vértice, em zigue-zague */
+  const cx=(p[0][0]+p[1][0]+p[2][0])/3,cy=(p[0][1]+p[1][1]+p[2][1])/3,v=p[i%3];
+  g.beginPath();g.moveTo(cx,cy);g.lineTo((cx+v[0])/2+r*.06,(cy+v[1])/2-r*.05);g.lineTo(v[0],v[1]);g.lineWidth=1.5;g.stroke();
+ });
+ g.shadowBlur=0;g.strokeStyle='#ffe66d';g.lineWidth=.8;faces.forEach(([p])=>{caminho(p);g.stroke()});
+}
+$('#bSort').onclick=()=>{
+ const r=filtrados();if(!r.length)return;
+ const j=r[Math.random()*r.length|0],g=rolagem.querySelector('canvas').getContext('2d'),premio=rolagem.querySelector('.premio');
+ const dur=matchMedia('(prefers-reduced-motion:reduce)').matches?0:2800;
+ let ini,quadro,mostrou=false;
+ premio.className='premio';premio.innerHTML='';g.canvas.hidden=false;
+ rolagem.style.setProperty('--j',cor(j));rolagem.showModal();
+ rolagem.onclose=()=>cancelAnimationFrame(quadro);
+ const passo=t=>{
+  ini??=t;const k=dur?Math.min((t-ini)/dur,1):1,resto=(1-k)**3;
+  g.clearRect(0,0,320,300);g.save();
+  g.translate(160+Math.sin(k*11)*60*(1-k),170-Math.abs(Math.sin(k*9))*90*(1-k));
+  g.rotate(resto*20);d20Lava(g,100,t);g.restore();
+  /* o card aparece com o dado ainda girando */
+  if(k>=.6&&!mostrou){
+   mostrou=true;destacar(j);
+   premio.innerHTML=`${capa(j)}<h2>${esc(j.nome)}</h2><p>${jogadores(j)}${j.tempo?', '+esc(j.tempo)+' min':''}</p><button class="ver">Abrir ficha</button> <button class="fim">Fechar</button>`;
+   premio.querySelector('.ver').onclick=()=>{rolagem.close();abrir(j)};
+   premio.querySelector('.fim').onclick=()=>rolagem.close();
+   premio.className='premio visivel';
+   g.canvas.hidden=true;return;
+  }
+  if(k<1)quadro=requestAnimationFrame(passo);
+ };
+ quadro=requestAnimationFrame(passo);
 };
 /* total */
 $('#total b').textContent=jogos.length;
@@ -272,16 +325,16 @@ function facesDado(f,r){
  const p=poli(6,r),n=poli(3,r*.62);
  return[[n,.15],...n.flatMap((v,k)=>[[[v,p[(k*2+5)%6],p[k*2]],[.45,-.15,-.3][k]],[[v,p[k*2],p[k*2+1]],[.25,-.35,-.1][k]],[[v,p[k*2+1],n[(k+1)%3]],[-.05,-.5,.3][k]]])];
 }
-function dado(f,r,c){
+function dado(f,r,c,g=x,num=f){
  const fs=facesDado(f,r);
  fs.forEach(([p,t])=>{
-  x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();
-  x.fillStyle=c;x.fill();
-  x.fillStyle=t>0?`rgba(255,255,255,${t})`:`rgba(0,0,0,${-t})`;x.fill();x.stroke();
+  g.beginPath();p.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();
+  g.fillStyle=c;g.fill();
+  g.fillStyle=t>0?`rgba(255,255,255,${t})`:`rgba(0,0,0,${-t})`;g.fill();g.stroke();
  });
  const p=fs[0][0],cx=p.reduce((s,v)=>s+v[0],0)/p.length,cy=p.reduce((s,v)=>s+v[1],0)/p.length;
- x.fillStyle='#fff';x.font=`800 ${r*.48}px system-ui`;x.textAlign='center';x.textBaseline='middle';
- x.fillText(f,cx,cy);
+ g.fillStyle='#fff';g.font=`800 ${r*.48}px system-ui`;g.textAlign='center';g.textBaseline='middle';
+ g.fillText(num,cx,cy);
 }
 const faces=[4,6,8,10,12,20];
 const ps=Array.from({length:18},(_,i)=>({x:Math.random(),y:Math.random(),f:faces[i%6],r:9+Math.random()*6,a:Math.random()*6,g:(Math.random()-.5)*.012,v:.0003+Math.random()*.0007}));
