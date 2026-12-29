@@ -67,6 +67,27 @@ option{background:#1a1426}
 dialog details{margin:14px 0;border:1px solid #ffffff2e;border-radius:14px;padding:10px 16px;background:#ffffff0a}
 summary{cursor:pointer;font-weight:800}
 details label{display:inline-block;margin:10px 12px 0 0}
+@property --c{syntax:'<color>';inherits:true;initial-value:#d9822b}
+:root{transition:--c .9s ease}
+.jogo{background:#ffffff12;backdrop-filter:blur(14px) saturate(150%);border-color:#ffffff2b;box-shadow:0 12px 30px color-mix(in srgb,var(--j) 35%,#0000)}
+.jogo:hover,.jogo:focus-visible{border-color:var(--j);animation:pulso 1.8s ease-in-out infinite}
+@keyframes pulso{0%,100%{box-shadow:0 0 12px var(--j),0 0 34px var(--j)}50%{box-shadow:0 0 22px var(--j),0 0 70px var(--j)}}
+#destaque{animation:brilho 3s ease-in-out infinite}
+@keyframes brilho{50%{text-shadow:0 0 55px var(--c),0 0 18px var(--c)}}
+.jogo .capa{position:relative;aspect-ratio:4/5;isolation:isolate}
+.jogo .capa::before{content:'';position:absolute;inset:-20px;z-index:-1;background:var(--img) center/cover;filter:blur(16px) brightness(.55)}
+dialog{width:min(980px,95vw);max-height:92vh;padding:0;background:#151126e8;backdrop-filter:blur(20px)}
+dialog[open]{animation:entra .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes entra{from{opacity:0;transform:translateY(30px) scale(.94)}}
+.hero{position:relative;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;background:linear-gradient(#0000 25%,#151126),var(--img) center/cover,var(--j)}
+.hero h2{font-size:clamp(2rem,6vw,3.6rem);margin:0;text-shadow:0 2px 12px #000,0 0 30px var(--j)}
+.hero p{margin:6px 0 0;font-size:1.15rem;text-shadow:0 1px 6px #000}
+.x{position:absolute;top:14px;right:14px}
+.corpo{padding:8px 24px 24px}
+table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #fff2;text-align:left;vertical-align:top}
+tr.dif td{background:color-mix(in srgb,var(--c) 30%,#0000);font-weight:800}
+.rolar{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -74,7 +95,7 @@ details label{display:inline-block;margin:10px 12px 0 0}
 <header>
 <nav>
 <input id="busca" type="search" placeholder="Buscar jogo" aria-label="Buscar jogo">
-<div><button id="bGrid">Grade</button> <button id="bCar">Carrossel</button> <button id="bShare">Copiar link</button></div>
+<div><button id="bGrid">Grade</button> <button id="bCar">Carrossel</button> <button id="bComp">Comparar</button> <button id="bSort">Sortear</button> <button id="bShare">Copiar link</button></div>
 <div id="total"><b></b><span></span></div>
 </nav>
 <h1 id="destaque"></h1>
@@ -127,7 +148,7 @@ function destacar(j){
  $('#info').textContent=(window.DADOS?'':'Exemplo de demonstração. ')+jogadores(j)+', '+(j.tempo?j.tempo+' min':'tempo não informado');
 }
 const jogadores=j=>j.min?(j.min===j.max?j.min:j.min+' a '+j.max)+' jogadores':'jogadores não informados';
-const capa=j=>`<div class="capa">${url(j.img)?`<img src="${url(j.img)}" alt="${esc(j.nome)}" loading="lazy">`:esc(j.nome[0])}</div>`;
+const capa=j=>`<div class="capa" style="--img:url('${url(j.img)}')">${url(j.img)?`<img src="${url(j.img)}" alt="${esc(j.nome)}" loading="lazy">`:esc(j.nome[0])}</div>`;
 function desenhar(){
  const r=filtrados();
  $('#lista').replaceChildren(...r.map(j=>{
@@ -143,13 +164,14 @@ function desenhar(){
 function abrir(j){
  destacar(j);history.replaceState(0,'','#j'+j.id);
  const d=$('#ficha');d.style.setProperty('--j',cor(j));
- const campos=[['Nota',j.nota&&(+j.nota).toFixed(1)],['Uso em clínica',lista(j.clinica).join(', ')||(j.clinica&&'Sim')],['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
- d.innerHTML=capa(j)+`<h2>${esc(j.nome)}</h2><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
+ const campos=[['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Nota',j.nota&&(+j.nota).toFixed(1)],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg],['Uso em clínica',lista(j.clinica).join(', ')]];
+ d.innerHTML=`<div class="hero" style="--img:url('${url(j.img)}')"><button class="x" aria-label="Fechar">✕</button><h2>${esc(j.nome)}</h2><p>${jogadores(j)}${j.tempo?', '+esc(j.tempo)+' min':''}</p></div>
+ <div class="corpo"><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
  ${lista(j.mecanicas).length?`<details><summary>Mecânicas (${lista(j.mecanicas).length})</summary><ul>${lista(j.mecanicas).map(m=>`<li>${esc(m)}</li>`).join('')}</ul></details>`:''}
- <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" referrerpolicy="no-referrer">`).join('')}</div>
- <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver fotos e ficha na Ludopedia</a>`:''}<button onclick="this.closest('dialog').close()">Fechar</button></div>`;
- editor(j,d);
- d.showModal();
+ <div class="fotos">${lista(j.fotos).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" referrerpolicy="no-referrer">`).join('')}</div>
+ <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver na Ludopedia</a>`:''}</div></div>`;
+ d.querySelector('.x').onclick=()=>d.close();
+ if(!d.open)d.showModal();
 }
 $('#ficha').onclose=()=>history.replaceState(0,'',location.pathname+location.search);
 function modo(m){
@@ -188,45 +210,26 @@ function prateleiras(){
  }
 }
 new ResizeObserver(()=>prateleiras()).observe($('#lista'));
-/* edição do uso clínico: grava no extras.json do repositório */
-const REPO='leonardoosorio214/Catalogo-Meeple';
-const ler=()=>{try{return localStorage.ghToken||''}catch{return''}};
-function editor(j,d){
- if(!ler()&&!new URLSearchParams(location.search).has('editar'))return;
- const tem=lista(j.clinica),todas=[...new Set([...unicos('clinica').map(v=>v[0]),...tem])];
- const e=document.createElement('details');
- e.innerHTML=`<summary>Editar uso em clínica</summary>
- ${todas.map(c=>`<label><input type="checkbox" value="${esc(c)}"${tem.includes(c)?' checked':''}> ${esc(c)}</label> `).join('')}
- <p><input class="nova" placeholder="Nova categoria" aria-label="Nova categoria">
- <input class="token" type="password" placeholder="Token do GitHub" aria-label="Token do GitHub"${ler()?' hidden':''}></p>
- <button class="salvar">Salvar</button> <button class="remover">Remover da clínica</button> <button class="sair">Esquecer token</button>
- <p role="status"></p>`;
- const q=s=>e.querySelector(s),aviso=t=>q('[role=status]').textContent=t;
- async function gravar(cats){
-  const token=ler()||q('.token').value.trim();
-  if(!token)return aviso('Informe o token do GitHub.');
-  aviso('Salvando…');
-  try{
-   const api=`https://api.github.com/repos/${REPO}/contents/extras.json`,h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
-   const r=await fetch(api,{headers:h,cache:'no-store'});
-   if(!r.ok&&r.status!==404)throw Error('erro '+r.status+' ao ler');
-   const arq=r.ok?await r.json():null;
-   const extras=arq?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(arq.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))):{};
-   extras[j.id]={...extras[j.id],clinica:cats};
-   const bytes=new TextEncoder().encode(JSON.stringify(extras,null,2));
-   const p=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'Uso clínico: '+j.nome,sha:arq?.sha,content:btoa(String.fromCharCode(...bytes))})});
-   if(!p.ok)throw Error('erro '+p.status+' ao gravar');
-   try{localStorage.ghToken=token}catch{}
-   j.clinica=cats;
-   const sel=$('#clin');while(sel.length>2)sel.remove(2);opcoes('#clin',unicos('clinica'));desenhar();
-   aviso('Salvo. O site atualiza para todos em alguns minutos.');
-  }catch(err){aviso('Não foi possível salvar: '+err.message)}
- }
- q('.salvar').onclick=()=>gravar([...new Set([...[...e.querySelectorAll('[type=checkbox]:checked')].map(c=>c.value),q('.nova').value.trim()].filter(Boolean))]);
- q('.remover').onclick=()=>gravar([]);
- q('.sair').onclick=()=>{try{delete localStorage.ghToken}catch{}q('.token').hidden=false;aviso('Token apagado deste navegador.')};
- d.querySelector('.acoes').before(e);
-}
+/* fechar ao clicar fora */
+const fora=d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()});
+fora($('#ficha'));
+/* comparador */
+const comp=document.createElement('dialog');document.body.append(comp);fora(comp);comp.style.setProperty('--j','#f3d99a');
+const linhas=[['Jogadores',jogadores],['Tempo',j=>j.tempo&&j.tempo+' min'],['Dificuldade',j=>j.dificuldade],['Nota',j=>j.nota],['Rank Ludopedia',j=>j.rankLudo],['Rank BGG',j=>j.rankBgg],['Mecânicas',j=>lista(j.mecanicas).join(', ')],['Uso clínico',j=>lista(j.clinica).join(', ')]];
+comp.innerHTML=`<div class="corpo"><h2>Comparar jogos</h2>${[1,2,3].map(n=>`<select aria-label="Jogo ${n}"><option value="">Jogo ${n}${n===3?' (opcional)':''}</option>${jogos.map((j,i)=>`<option value="${i}">${esc(j.nome)}</option>`).join('')}</select> `).join('')}<div class="rolar"></div><p><button class="fim">Fechar</button></p></div>`;
+comp.querySelector('.fim').onclick=()=>comp.close();
+comp.onchange=()=>{
+ const g=[...comp.querySelectorAll('select')].filter(e=>e.value!=='').map(e=>jogos[e.value]),alvo=comp.querySelector('.rolar');
+ if(g.length<2){alvo.textContent='Escolha pelo menos dois jogos.';return}
+ alvo.innerHTML=`<table><tr><th></th>${g.map((j,i)=>`<th>${esc(j.nome)}<br><button data-i="${i}">Abrir ficha</button></th>`).join('')}</tr>${linhas.map(([t,f])=>{const v=g.map(j=>String(f(j)||'Sem dado'));return`<tr${new Set(v).size>1?' class="dif"':''}><th>${t}</th>${v.map(a=>`<td>${esc(a)}</td>`).join('')}</tr>`}).join('')}</table>`;
+ alvo.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{comp.close();abrir(g[b.dataset.i])});
+};
+$('#bComp').onclick=()=>comp.showModal();
+/* sorteador: respeita os filtros */
+$('#bSort').onclick=e=>{
+ const r=filtrados(),b=e.target;if(!r.length)return;b.disabled=true;let n=0;
+ const t=setInterval(()=>{const j=r[Math.random()*r.length|0];destacar(j);if(++n>14){clearInterval(t);b.disabled=false;scrollTo({top:0});abrir(j)}},100);
+};
 /* total */
 $('#total b').textContent=jogos.length;
 $('#total span').textContent=jogos.length===1?'jogo':'jogos';
@@ -281,11 +284,11 @@ function dado(f,r,c){
  x.fillText(f,cx,cy);
 }
 const faces=[4,6,8,10,12,20];
-const ps=Array.from({length:36},(_,i)=>({x:Math.random(),y:Math.random(),f:faces[i%6],r:13+Math.random()*8,a:Math.random()*6,g:(Math.random()-.5)*.012,v:.0003+Math.random()*.0007}));
+const ps=Array.from({length:18},(_,i)=>({x:Math.random(),y:Math.random(),f:faces[i%6],r:9+Math.random()*6,a:Math.random()*6,g:(Math.random()-.5)*.012,v:.0003+Math.random()*.0007}));
 (function anima(){
  x.clearRect(0,0,cv.width,cv.height);
  const c=atual?cor(atual):'#7a55d9';
- x.strokeStyle='#ffffff99';x.lineWidth=1;x.lineJoin='round';x.globalAlpha=.64;
+ x.strokeStyle='#ffffff99';x.lineWidth=1;x.lineJoin='round';x.globalAlpha=.45;
  for(const p of ps){p.y-=p.v;p.a+=p.g;if(p.y<0){p.y=1;p.x=Math.random()}
   x.save();x.translate(p.x*cv.width,p.y*cv.height);x.rotate(p.a);
   x.shadowColor=c;x.shadowBlur=18;x.beginPath();x.arc(0,0,p.r*.6,0,7);x.fillStyle=c;x.fill();x.shadowBlur=0;

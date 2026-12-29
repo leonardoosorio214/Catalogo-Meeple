@@ -1,0 +1,60 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administração da estante</title>
+<style>body{max-width:560px;margin:auto;padding:24px;background:#120f1f;color:#f6f2ff;font-family:system-ui}input,select,textarea,button{width:100%;box-sizing:border-box;margin:4px 0 12px;padding:10px;font:inherit;border-radius:10px;border:1px solid #fff4;background:#1f1a33;color:inherit}button{cursor:pointer}</style></head><body>
+<h1>Administração</h1>
+<div id="login"><label>Token do GitHub<input id="token" type="password"></label><button id="entrar">Entrar</button></div>
+<div id="painel" hidden>
+<label>Jogo<select id="jogo"></select></label>
+<label>Uso em clínica (separe por vírgula; vazio remove)<input id="clinica"></label>
+<label>Nota (0 a 10)<input id="nota" type="number" step="0.1" min="0" max="10"></label>
+<label>Dificuldade (1 a 5)<input id="dificuldade" type="number" step="0.01" min="1" max="5"></label>
+<label>Rank Ludopedia<input id="rankLudo" type="number" min="1"></label>
+<label>Rank BGG<input id="rankBgg" type="number" min="1"></label>
+<label>Fotos (um endereço por linha)<textarea id="fotos" rows="4"></textarea></label>
+<button id="salvar">Salvar</button><button id="sair">Sair</button></div>
+<p id="aviso" role="status"></p>
+<script src="dados.js"></script>
+<script>
+const REPO='leonardoosorio214/Catalogo-Meeple',BASE='https://api.github.com/repos/'+REPO;
+const $=i=>document.getElementById(i),aviso=t=>$('aviso').textContent=t,nums=['nota','dificuldade','rankLudo','rankBgg'];
+let token='',extras={},sha;
+async function api(rota,op={}){
+ const r=await fetch(BASE+rota,{...op,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+ if(!r.ok)throw Error('GitHub respondeu '+r.status);return r.json();
+}
+async function carregar(){
+ const a=await api('/contents/extras.json');sha=a.sha;
+ extras=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(a.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+}
+function mostrar(){
+ const e=extras[$('jogo').value]||{};
+ $('clinica').value=[].concat(e.clinica||[]).join(', ');$('fotos').value=(e.fotos||[]).join('\n');
+ nums.forEach(k=>$(k).value=e[k]??'');
+}
+async function entrar(t){
+ token=t;aviso('Verificando acesso…');
+ try{
+  if(!(await api('')).permissions?.push)throw Error('esta conta não tem permissão de edição');
+  await carregar();try{localStorage.ghToken=token}catch{}
+  const lista=[...(window.DADOS?.jogos||[])].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  $('jogo').replaceChildren(...lista.map(j=>new Option(j.nome,j.id)));
+  $('login').hidden=true;$('painel').hidden=false;mostrar();aviso('');
+ }catch(e){aviso('Acesso negado: '+e.message)}
+}
+$('entrar').onclick=()=>entrar($('token').value.trim());
+$('jogo').onchange=mostrar;
+$('sair').onclick=()=>{try{delete localStorage.ghToken}catch{}location.reload()};
+$('salvar').onclick=async()=>{
+ const id=$('jogo').value,novo={clinica:$('clinica').value.split(',').map(v=>v.trim()).filter(Boolean),fotos:$('fotos').value.split('\n').map(v=>v.trim()).filter(Boolean)};
+ nums.forEach(k=>novo[k]=$(k).value===''?null:+$(k).value);
+ $('salvar').disabled=true;aviso('Salvando…');
+ try{
+  await carregar();extras[id]={...extras[id],...novo};
+  const b=new TextEncoder().encode(JSON.stringify(extras,null,2));
+  await api('/contents/extras.json',{method:'PUT',body:JSON.stringify({message:'Edição: jogo '+id,sha,content:btoa(Array.from(b,c=>String.fromCharCode(c)).join(''))})});
+  aviso('Salvo. O catálogo atualiza em alguns minutos.');
+ }catch(e){aviso('Não foi possível salvar: '+e.message)}
+ $('salvar').disabled=false;
+};
+let salvo='';try{salvo=localStorage.ghToken||''}catch{}
+if(salvo)entrar(salvo);
+</script></body></html>
