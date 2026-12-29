@@ -64,6 +64,9 @@ option{background:#1a1426}
  background:repeating-linear-gradient(178deg,#0000 0 3px,#0a040166 3px 4px,#0000 4px 9px),repeating-linear-gradient(90deg,#3b2010,#4d2b16 70px,#2e180b 150px,#432412 230px);
  box-shadow:inset 0 2px #8a5c38,inset 0 -5px #1c0d05,0 12px 18px #0009}
 .ferro{position:absolute;top:18px;width:22px;height:48px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 48'%3E%3Cpath d='M0 0H22V7H16L14 36Q19 39 18 43Q16 48 11 48Q6 48 4 43Q3 39 8 36L6 7H0Z' fill='%23050505'/%3E%3Cpath d='M11 8V37' stroke='%23444' stroke-width='2'/%3E%3Cg fill='%23888'%3E%3Ccircle cx='3.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='18.5' cy='3.5' r='1.5'/%3E%3Ccircle cx='11' cy='42' r='2'/%3E%3C/g%3E%3C/svg%3E") no-repeat;filter:drop-shadow(0 0 1px #fff9) drop-shadow(2px 4px 3px #000)}
+dialog details{margin:14px 0;border:1px solid #ffffff2e;border-radius:14px;padding:10px 16px;background:#ffffff0a}
+summary{cursor:pointer;font-weight:800}
+details label{display:inline-block;margin:10px 12px 0 0}
 </style>
 </head>
 <body>
@@ -140,13 +143,15 @@ function desenhar(){
 function abrir(j){
  destacar(j);history.replaceState(0,'','#j'+j.id);
  const d=$('#ficha');d.style.setProperty('--j',cor(j));
- const campos=[['Nota',j.nota&&(+j.nota).toFixed(1)],['Uso em clínica',lista(j.clinica).join(', ')||(j.clinica&&'Sim')],['Mecânicas',lista(j.mecanicas).join(', ')],['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
+ const campos=[['Nota',j.nota&&(+j.nota).toFixed(1)],['Uso em clínica',lista(j.clinica).join(', ')||(j.clinica&&'Sim')],['Jogadores',jogadores(j).replace(' jogadores','')],['Tempo médio',j.tempo&&j.tempo+' min'],['Dificuldade (BGG)',j.dificuldade&&j.dificuldade+' de 5'],['Rank Ludopedia',j.rankLudo&&'#'+j.rankLudo],['Rank BGG',j.rankBgg&&'#'+j.rankBgg]];
  d.innerHTML=capa(j)+`<h2>${esc(j.nome)}</h2><dl>${campos.map(([a,v])=>`<div><dt>${a}</dt><dd>${esc(v||'Sem dado')}</dd></div>`).join('')}</dl>
+ ${lista(j.mecanicas).length?`<details><summary>Mecânicas (${lista(j.mecanicas).length})</summary><ul>${lista(j.mecanicas).map(m=>`<li>${esc(m)}</li>`).join('')}</ul></details>`:''}
  <div class="fotos">${(j.fotos||[]).filter(url).map(f=>`<img src="${url(f)}" alt="Foto de ${esc(j.nome)}" referrerpolicy="no-referrer">`).join('')}</div>
  <div class="acoes">${url(j.link)?`<a class="btn" href="${url(j.link)}" target="_blank" rel="noopener">Ver fotos e ficha na Ludopedia</a>`:''}<button onclick="this.closest('dialog').close()">Fechar</button></div>`;
+ editor(j,d);
  d.showModal();
 }
-$('#ficha').onclose=()=>history.replaceState(0,'',location.pathname);
+$('#ficha').onclose=()=>history.replaceState(0,'',location.pathname+location.search);
 function modo(m){
  $('#lista').className=m;$('#bGrid').setAttribute('aria-pressed',m!=='carrossel');$('#bCar').setAttribute('aria-pressed',m==='carrossel');
  try{localStorage.modo=m}catch{}
@@ -155,7 +160,7 @@ function modo(m){
 $('#bGrid').onclick=()=>modo('grade');$('#bCar').onclick=()=>modo('carrossel');
 $('#busca').oninput=desenhar;
 document.querySelectorAll('select').forEach(e=>e.onchange=desenhar);
-$('#bShare').onclick=e=>navigator.clipboard?.writeText(location.href).then(()=>e.target.textContent='Link copiado');
+$('#bShare').onclick=e=>navigator.clipboard?.writeText(location.origin+location.pathname+location.hash).then(()=>e.target.textContent='Link copiado');
 let salvo='grade';try{salvo=localStorage.modo||salvo}catch{}
 if(atual){destacar(atual);desenhar()}else $('#destaque').textContent='Sua coleção está vazia';
 modo(salvo);
@@ -183,6 +188,45 @@ function prateleiras(){
  }
 }
 new ResizeObserver(()=>prateleiras()).observe($('#lista'));
+/* edição do uso clínico: grava no extras.json do repositório */
+const REPO='leonardoosorio214/Catalogo-Meeple';
+const ler=()=>{try{return localStorage.ghToken||''}catch{return''}};
+function editor(j,d){
+ if(!ler()&&!new URLSearchParams(location.search).has('editar'))return;
+ const tem=lista(j.clinica),todas=[...new Set([...unicos('clinica').map(v=>v[0]),...tem])];
+ const e=document.createElement('details');
+ e.innerHTML=`<summary>Editar uso em clínica</summary>
+ ${todas.map(c=>`<label><input type="checkbox" value="${esc(c)}"${tem.includes(c)?' checked':''}> ${esc(c)}</label> `).join('')}
+ <p><input class="nova" placeholder="Nova categoria" aria-label="Nova categoria">
+ <input class="token" type="password" placeholder="Token do GitHub" aria-label="Token do GitHub"${ler()?' hidden':''}></p>
+ <button class="salvar">Salvar</button> <button class="remover">Remover da clínica</button> <button class="sair">Esquecer token</button>
+ <p role="status"></p>`;
+ const q=s=>e.querySelector(s),aviso=t=>q('[role=status]').textContent=t;
+ async function gravar(cats){
+  const token=ler()||q('.token').value.trim();
+  if(!token)return aviso('Informe o token do GitHub.');
+  aviso('Salvando…');
+  try{
+   const api=`https://api.github.com/repos/${REPO}/contents/extras.json`,h={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+   const r=await fetch(api,{headers:h,cache:'no-store'});
+   if(!r.ok&&r.status!==404)throw Error('erro '+r.status+' ao ler');
+   const arq=r.ok?await r.json():null;
+   const extras=arq?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(arq.content.replace(/\s/g,'')),c=>c.charCodeAt(0)))):{};
+   extras[j.id]={...extras[j.id],clinica:cats};
+   const bytes=new TextEncoder().encode(JSON.stringify(extras,null,2));
+   const p=await fetch(api,{method:'PUT',headers:h,body:JSON.stringify({message:'Uso clínico: '+j.nome,sha:arq?.sha,content:btoa(String.fromCharCode(...bytes))})});
+   if(!p.ok)throw Error('erro '+p.status+' ao gravar');
+   try{localStorage.ghToken=token}catch{}
+   j.clinica=cats;
+   const sel=$('#clin');while(sel.length>2)sel.remove(2);opcoes('#clin',unicos('clinica'));desenhar();
+   aviso('Salvo. O site atualiza para todos em alguns minutos.');
+  }catch(err){aviso('Não foi possível salvar: '+err.message)}
+ }
+ q('.salvar').onclick=()=>gravar([...new Set([...[...e.querySelectorAll('[type=checkbox]:checked')].map(c=>c.value),q('.nova').value.trim()].filter(Boolean))]);
+ q('.remover').onclick=()=>gravar([]);
+ q('.sair').onclick=()=>{try{delete localStorage.ghToken}catch{}q('.token').hidden=false;aviso('Token apagado deste navegador.')};
+ d.querySelector('.acoes').before(e);
+}
 /* total */
 $('#total b').textContent=jogos.length;
 $('#total span').textContent=jogos.length===1?'jogo':'jogos';
@@ -241,7 +285,7 @@ const ps=Array.from({length:36},(_,i)=>({x:Math.random(),y:Math.random(),f:faces
 (function anima(){
  x.clearRect(0,0,cv.width,cv.height);
  const c=atual?cor(atual):'#7a55d9';
- x.strokeStyle='#ffffff99';x.lineWidth=1;x.lineJoin='round';x.globalAlpha=.85;
+ x.strokeStyle='#ffffff99';x.lineWidth=1;x.lineJoin='round';x.globalAlpha=.64;
  for(const p of ps){p.y-=p.v;p.a+=p.g;if(p.y<0){p.y=1;p.x=Math.random()}
   x.save();x.translate(p.x*cv.width,p.y*cv.height);x.rotate(p.a);
   x.shadowColor=c;x.shadowBlur=18;x.beginPath();x.arc(0,0,p.r*.6,0,7);x.fillStyle=c;x.fill();x.shadowBlur=0;

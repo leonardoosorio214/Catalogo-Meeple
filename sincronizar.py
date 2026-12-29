@@ -89,7 +89,11 @@ for item in colecao():
     d = get(f"/jogos/{i}")
     nome = d.get("nm_jogo") or item["nm_jogo"]
     print(nome)
-    extra = extras.get(str(i), {})
+    extra = extras.setdefault(str(i), {})
+    extra["nome"] = nome
+    for campo, vazio in (("rankLudo", None), ("rankBgg", None), ("dificuldade", None),
+                         ("nota", None), ("clinica", []), ("fotos", [])):
+        extra.setdefault(campo, vazio)
     img = d.get("thumb") or item.get("thumb")
     if img:
         img = img.replace("_t.", ".")  # tenta a imagem maior
@@ -102,11 +106,14 @@ for item in colecao():
             "mecanicas": [m.get("nm_mecanica") for m in d.get("mecanicas") or []
                           if isinstance(m, dict) and m.get("nm_mecanica")]}
     jogo.update(bgg(d.get("nm_original") or nome, extra.get("bggId")))
-    jogo.update(extra)
+    jogo.update({k: v for k, v in extra.items()
+                 if k != "nome" and v not in (None, "", [])})
     jogos.append(jogo)
 
 if not jogos:
     raise SystemExit("A coleção veio vazia; dados.js não foi alterado.")
 with open("dados.js", "w", encoding="utf-8") as f:
     f.write("window.DADOS=" + json.dumps({"jogos": jogos}, ensure_ascii=False) + ";")
+with open("extras.json", "w", encoding="utf-8") as f:
+    json.dump(extras, f, ensure_ascii=False, indent=2)
 print(len(jogos), "jogos sincronizados.")
