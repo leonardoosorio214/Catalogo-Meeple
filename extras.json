@@ -3,10 +3,736 @@
     "rankBgg": 965,
     "dificuldade": 1.18,
     "rankLudo": 1475,
-    "fotos": ["https://storage.googleapis.com/ludopedia-imagens-jogo/ba7a2_342014.jpg", "https://storage.googleapis.com/ludopedia-imagens-jogo/e0854_342017.jpg"]
+    "fotos": [
+      "https://storage.googleapis.com/ludopedia-imagens-jogo/ba7a2_342014.jpg",
+      "https://storage.googleapis.com/ludopedia-imagens-jogo/e0854_342017.jpg"
+    ],
+    "nome": "Deep Sea Adventure",
+    "nota": null,
+    "clinica": []
   },
   "456": {
     "rankBgg": 200,
     "dificuldade": 1.8
+  },
+  "51377": {
+    "nome": "Sky Team",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "68391": {
+    "nome": "Everdell Duo",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "66639": {
+    "nome": "Flip 7",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "63425": {
+    "nome": "Magnet",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "68254": {
+    "nome": "Dorfromantik: Sakura",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "13201": {
+    "nome": "The Fox in the Forest",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "16788": {
+    "nome": "Everdell",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "6569": {
+    "nome": "Fantasma Blitz",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "69155": {
+    "nome": "Agent Avenue",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "31068": {
+    "nome": "Cores com Dicas",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "15511": {
+    "nome": "Feelinks",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "68017": {
+    "nome": "3 Capítulos (I)",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "88": {
+    "nome": "A Ilha Proibida",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "5081": {
+    "nome": "Pizzaria Maluca",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "62169": {
+    "nome": "Balconia",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "8177": {
+    "nome": "Jogo do Mico",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "48995": {
+    "nome": "Camel Up: The Card Game",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "5230": {
+    "nome": "Schotten Totten",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "5397": {
+    "nome": "The Dwarf King",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "22395": {
+    "nome": "Saco de Ossos Verde e Roxo",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "37747": {
+    "nome": "Disc Cover",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "65940": {
+    "nome": "Lux Nova",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "68613": {
+    "nome": "Muamba: Excesso de Bagagem",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "63683": {
+    "nome": "Muamba",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "50577": {
+    "nome": "Trio",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "10202": {
+    "nome": "Encantados",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "1699": {
+    "nome": "Cara a Cara",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "72337": {
+    "nome": "O Grande Imperador",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "31497": {
+    "nome": "Mandala Stones",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "755": {
+    "nome": "Xadrez",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "22533": {
+    "nome": "Love Letter (2ª Edição)",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "576": {
+    "nome": "War: O Jogo da Estratégia",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "20138": {
+    "nome": "Dungeon Mayhem",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "4279": {
+    "nome": "BraveRats",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "11468": {
+    "nome": "Histórias Sinistras: M***** Acontecem",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "8085": {
+    "nome": "Histórias Sinistras 2",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "6532": {
+    "nome": "Histórias Sinistras",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "25013": {
+    "nome": "Love Songs",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "628": {
+    "nome": "Perfil 4",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "55": {
+    "nome": "Carcassonne",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "896": {
+    "nome": "Citadels",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "4668": {
+    "nome": "Rory's Story Cubes: Classic",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "15919": {
+    "nome": "Pingo no I",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "46856": {
+    "nome": "Perfil Express: Filmes e Séries",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "620": {
+    "nome": "Saboteur",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "570": {
+    "nome": "Hanabi",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "34938": {
+    "nome": "Harry Potter: Honeydukes",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "60250": {
+    "nome": "Glifos",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "53864": {
+    "nome": "Duo Regna",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "17305": {
+    "nome": "The Mind",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "5533": {
+    "nome": "Parade",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "26182": {
+    "nome": "Espelho Espelho Meu",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "3952": {
+    "nome": "UNO Stacko",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "4286": {
+    "nome": "Taças Russas",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "606": {
+    "nome": "Dixit",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "13102": {
+    "nome": "Córtex: Desafios!",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "2528": {
+    "nome": "Sushi Go!",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "8047": {
+    "nome": "Dead Man's Draw",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "20578": {
+    "nome": "Gen7: Uma Aventura de Encruzilhadas",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "16390": {
+    "nome": "Exploding Kittens: Para a Galera",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "14898": {
+    "nome": "Bears vs Babies",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "23821": {
+    "nome": "Color Addict",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "3857": {
+    "nome": "Dobble",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "6041": {
+    "nome": "Triminó",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "24269": {
+    "nome": "Taco Gato Cabra Queijo Pizza",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "58503": {
+    "nome": "UNO: Show 'Em No Mercy",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "4255": {
+    "nome": "Say Bye to the Villains",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "908": {
+    "nome": "Arte Moderna",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "16154": {
+    "nome": "WAR: Vikings",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "1908": {
+    "nome": "Gloom",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "8285": {
+    "nome": "7 Wonders Duel",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "14933": {
+    "nome": "Ticket to Ride: Alemanha",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "2280": {
+    "nome": "Telestrations",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "6445": {
+    "nome": "Alquimistas",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "71": {
+    "nome": "Zombicide",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "10772": {
+    "nome": "Smash Up: Ficção Científica em Dose Dupla Nível 8000",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "46380": {
+    "nome": "Azul Mini",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "23508": {
+    "nome": "Paper Dungeons: Um Jogo de Rabiscar Masmorras",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "54203": {
+    "nome": "SpellBook",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
+  },
+  "334": {
+    "nome": "Munchkin",
+    "rankLudo": null,
+    "rankBgg": null,
+    "dificuldade": null,
+    "nota": null,
+    "clinica": [],
+    "fotos": []
   }
 }
